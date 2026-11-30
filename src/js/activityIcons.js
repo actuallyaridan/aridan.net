@@ -122,9 +122,17 @@
       match: /\b(chat|messenger|teams|vesktop|vencord|webcord|armcord|legcord|revolt)(?!\w)/,
     },
     {
-      // Game launchers, emulators, and a handful of games people play a lot.
+      // Game launchers. A controller, but not games themselves: Epic Games
+      // is open, nobody is playing it.
       icon: "gamepad",
-      match: /\b(epic games|gog( galaxy)?|heroic|lutris|playnite|ea app|ubisoft connect|rockstar games launcher|retroarch|dolphin|yuzu|ryujinx|suyu|citra|pcsx2|rpcs3|cemu|ppsspp|duckstation|minecraft|factorio|terraria|stardew valley|roblox|fortnite|valorant|league of legends|counter-strike|cs2|dota 2|overwatch|apex legends|rocket league|elden ring|genshin impact|honkai|the sims|osu!?|celeste|hollow knight|portal 2?|half-life|team fortress 2|rainbow six|destiny 2|grand theft auto|gta [iv v]+|cyberpunk 2077|baldur's gate 3|the witcher 3|satisfactory|rimworld|subnautica|among us|fall guys|geometry dash|beat saber|vrchat|warframe|path of exile|world of warcraft|hearthstone|diablo|starcraft|marvel rivals|deadlock|helldivers 2|palworld|lethal company|balatro|hades( ii)?|risk of rain 2|slay the spire|undertale|deltarune|animal crossing|zelda|mario|pok[eé]mon)(?!\w)/,
+      match: /\b(epic games|gog( galaxy)?|heroic|lutris|playnite|ea app|ubisoft connect|rockstar games launcher)(?!\w)/,
+    },
+    {
+      // Emulators, and a handful of games people play a lot. `game` is what
+      // isGame() goes by: these are played, not run.
+      icon: "gamepad",
+      game: true,
+      match: /\b(retroarch|dolphin|yuzu|ryujinx|suyu|citra|pcsx2|rpcs3|cemu|ppsspp|duckstation|minecraft|factorio|terraria|stardew valley|roblox|fortnite|valorant|league of legends|counter-strike|cs2|dota 2|overwatch|apex legends|rocket league|elden ring|genshin impact|honkai|the sims|osu!?|celeste|hollow knight|portal 2?|half-life|team fortress 2|rainbow six|destiny 2|grand theft auto|gta [iv v]+|cyberpunk 2077|baldur's gate 3|the witcher 3|satisfactory|rimworld|subnautica|among us|fall guys|geometry dash|beat saber|vrchat|warframe|path of exile|world of warcraft|hearthstone|diablo|starcraft|marvel rivals|deadlock|helldivers 2|palworld|lethal company|balatro|hades( ii)?|risk of rain 2|slay the spire|undertale|deltarune|animal crossing|zelda|mario|pok[eé]mon)(?!\w)/,
     },
     {
       icon: "film",
@@ -199,5 +207,16 @@
     return FALLBACK;
   }
 
-  window.ActivityIcons = { iconFor };
+  // Whether the name is one of the games above. Only a hint: a game nobody
+  // listed is not recognised here - see isGame() in presence.js for the rest.
+  function isListedGame(activity) {
+    const name = (activity?.name || "").toLowerCase().trim();
+
+    const kind = KINDS.find((entry) => entry.match.test(name));
+    if (!kind) return false;
+
+    return kind.game === true;
+  }
+
+  window.ActivityIcons = { iconFor, isListedGame };
 })();

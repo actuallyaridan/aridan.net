@@ -30,6 +30,10 @@
     // an evening come to, so the dialog opens close to the height it ends up.
     const SKELETON_ROWS = 5;
 
+    // How deep the fade at either end of the list gets, at most - see
+    // updateFades().
+    const FADE_PX = 32;
+
     // Each placeholder row's title and artist get their own lengths, so the
     // rows look like different songs rather than one stamped out five times.
     const SKELETON_TITLE_WIDTHS = ["70%", "55%", "80%", "60%", "45%"];
@@ -179,22 +183,24 @@
     // The fade at each end of the list only shows while there are more rows
     // past it to scroll to. The 1px slack absorbs sub-pixel scroll positions,
     // which would otherwise leave a faint fade on a list scrolled to its end.
+    //
+    // Each fade is as deep as what is left to scroll that way, up to its
+    // full depth, so it shrinks away in step with the last rows coming in
+    // and is gone the moment the end is reached. An on/off fade waited for
+    // the very last pixel, which a scroll coasting to a stop takes its time
+    // over, and only then started to go.
     function updateFades() {
         const max = list.scrollHeight - list.clientHeight;
         const here = list.scrollTop;
 
-        let moreAbove = false;
-        if (here > 1) {
-            moreAbove = true;
-        }
+        let above = Math.min(FADE_PX, Math.max(0, here));
+        if (above < 1) above = 0;
 
-        let moreBelow = false;
-        if (here < max - 1) {
-            moreBelow = true;
-        }
+        let below = Math.min(FADE_PX, Math.max(0, max - here));
+        if (below < 1) below = 0;
 
-        list.classList.toggle("fadeTop", moreAbove);
-        list.classList.toggle("fadeBottom", moreBelow);
+        list.style.setProperty("--recent-fade-top", above + "px");
+        list.style.setProperty("--recent-fade-bottom", below + "px");
     }
 
     async function load() {

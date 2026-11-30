@@ -215,12 +215,27 @@ function reservePresenceSpace() {
     root.style.setProperty('--presence-reserve', saved + 'px');
     root.classList.add('presence-reserve');
 
-    // The placeholder takes the shape of whichever card the last visit ended
-    // on. Only a song that was playing gets the taller Apple Music one; with
+    // The placeholder takes the shape of whatever the last visit ended on: a
+    // song playing (the tall music card, at the front of the row), the
+    // last-played card docked under the row, or no music card at all. With
     // no kind saved (a visit from before it was), the smaller last-played
     // card is the safer guess.
-    if (localStorage.getItem('presenceReserveKind') !== 'playing') {
+    const kind = localStorage.getItem('presenceReserveKind');
+    if (kind === 'programs') {
+        root.classList.add('presence-reserve-programs');
+    } else if (kind !== 'playing') {
         root.classList.add('presence-reserve-last');
+    }
+
+    // How many program cards were in the row, up to the four placeholders
+    // there are, and how tall the row was.
+    let cards = Number(localStorage.getItem('presenceReserveCards')) || 0;
+    cards = Math.min(4, Math.max(0, Math.round(cards)));
+    root.dataset.reserveCards = String(cards);
+
+    const row = Number(localStorage.getItem('presenceReserveRow'));
+    if (row > 0) {
+        root.style.setProperty('--presence-reserve-row', row + 'px');
     }
 }
 
@@ -1022,7 +1037,7 @@ onSettingsPanel(function wireRandy() {
 
 /* ---------- Taylor's Version ----------
  * Tapping the version number at the bottom of Settings three times in a row
- * re-records it: "version 6.1.10 (Taylor's Version)". Three more taps and it
+ * re-records it: "version 6.1.11 (Taylor's Version)". Three more taps and it
  * goes back. Not saved anywhere - it lasts until the page is left.
  */
 const TAYLORS_VERSION = " (Taylor's Version)";

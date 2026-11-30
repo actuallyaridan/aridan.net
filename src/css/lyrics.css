@@ -1,13 +1,5 @@
-#lyricsBtn {
-    margin: 0;
-    justify-content: center;
-    align-items: center;
-    display: flex;
-}
-
-#lyricsBtn.hide {
-    display: none;
-}
+/* The Lyrics button itself is a corner of the music card: .cardCorner in
+   presence.css. */
 
 /* The footer's default 12px gap separates independent notes; this line is one
    sentence, so it wants a word space instead. */

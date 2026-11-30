@@ -28,7 +28,11 @@
 #loadedPresence {
     display: grid;
     grid-template-rows: 0fr;
-    overflow: hidden;
+    /* Cut off top and bottom only - the collapse needs that - so the strip's
+       arrows, outside its edges, still show. clip rather than hidden, as
+       hidden on one side can't go with visible on the other. */
+    overflow-x: visible;
+    overflow-y: clip;
     margin-top: 0;
     opacity: 0;
     visibility: hidden;
@@ -113,77 +117,147 @@ img.albumArt {
     container-type: inline-size;
 }
 
-/* Two rows, filled a column at a time: the music card takes both, and the
-   programs after it stack two to a column, so two short cards stand as tall
-   as the music card beside them rather than each being stretched to it. */
+/* One row. Every card is stretched to the tallest one's height, and the room
+   a card's text doesn't use goes to its picture, which grows into it - see
+   .activityStage below. The last-played card isn't in it: placeMusicCard()
+   in presence.js docks it under the strip. */
 div#activityStrip {
     display: grid;
     grid-auto-flow: column;
-    grid-template-rows: auto auto;
+    grid-template-rows: auto;
     justify-content: safe center;
-    align-items: center;
+    align-items: stretch;
     max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
 }
 
-#amActivity {
-    grid-row: span 2;
-}
-
-/* The two rows share the music card's height, so a pair of short cards would
-   each sit in the middle of its half with a gap between them. Instead the top
-   one sits at the bottom of its row and the bottom one at the top of its, and
-   the pair stays together, centred beside the music card. */
-.otherActivity:nth-child(odd of .otherActivity) {
-    align-self: end;
-}
-
-.otherActivity:nth-child(even of .otherActivity) {
-    align-self: start;
-}
-
-/* The odd one out, in a column of its own - see updateOtherCards() in
-   presence.js. Centred beside the music card at its own height. */
-.otherActivity.alone {
-    grid-row: span 2;
-    align-self: center;
+/* Fades the cards out at a side with more past it, like Recently played's
+   list, so it's clear the strip scrolls. updateStripFades() in presence.js
+   sets how deep each side is as it scrolls - as deep as what is left that
+   way, up to 32px. */
+div#activityStrip {
+    --strip-fade-left: 0px;
+    --strip-fade-right: 0px;
+    -webkit-mask-image: linear-gradient(to right,
+        transparent, #000 var(--strip-fade-left),
+        #000 calc(100% - var(--strip-fade-right)), transparent);
+    mask-image: linear-gradient(to right,
+        transparent, #000 var(--strip-fade-left),
+        #000 calc(100% - var(--strip-fade-right)), transparent);
 }
 
 div#activityStrip::-webkit-scrollbar {
     display: none;
 }
 
-.button.activityNav {
+/* The arrows that scroll the strip a card at a time. They sit outside it,
+   one each side, halfway down, so they never cover a card. They look like
+   the cards - the same fill and edge, no blur or big shadow - rather than
+   like the page's buttons, which float over things and don't here.
+
+   Hidden ones fade and shrink away rather than vanishing, and come back the
+   same way. visibility goes last, so a fading one can't be clicked or
+   tabbed to. */
+.activityNav {
     position: absolute;
+    top: 0;
+    bottom: 0;
     z-index: 2;
     display: flex;
     align-items: center;
     justify-content: center;
     width: 40px;
     height: 40px;
-    padding: 0;
-    border-radius: 50%;
-    top: 0;
-    bottom: 0;
     margin-block: auto;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background-color: var(--card-background-color);
+    color: var(--paragraph-color);
+    font: inherit;
+    cursor: pointer;
+    opacity: 1;
+    scale: 1;
+    visibility: visible;
+    transition:
+        opacity .18s ease,
+        scale .18s ease,
+        background-color .15s ease,
+        visibility 0s;
 }
 
-.button.activityNav.hide {
-    display: none;
+.style-liquid-glass .activityNav {
+    background-color: var(--liquid-glass-button-background);
+    border-color: var(--liquid-glass-button-border);
 }
 
-.button.activityNav > i {
+.activityNav > i {
     width: auto;
-    margin-right: 0;
+    margin: 0;
 }
 
+/* A tint over the fill, the colour staying put, like the other buttons. */
+.activityNav:hover {
+    background-color: color-mix(in srgb, var(--paragraph-color) 14%, var(--card-background-color));
+}
+
+.style-liquid-glass .activityNav:hover {
+    background-color: color-mix(in srgb, var(--paragraph-color) 14%, var(--liquid-glass-button-background));
+}
+
+.activityNav:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+.activityNav.hide {
+    opacity: 0;
+    scale: .8;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        opacity .18s ease,
+        scale .18s ease,
+        visibility 0s .18s;
+}
+
+html.reduce-motion .activityNav,
+html.reduce-motion .activityNav.hide {
+    transition: none;
+}
+
+/* 40px and a 12px gap outside the strip's edges. */
 #activityScrollPrev {
-    left: 0;
+    left: -52px;
 }
 
 #activityScrollNext {
-    right: 0;
+    right: -52px;
+}
+
+/* A window too narrow for room beside the strip - a phone, a small tablet -
+   puts them under it instead, in its bottom corners, with the room for them
+   held open below the cards only while the strip can scroll at all. 720px
+   is where the 600px column has 56px either side. */
+@media (max-width: 720px) {
+    #activityScroller:has(> .activityNav:not(.hide)) {
+        padding-bottom: 48px;
+    }
+
+    .activityNav {
+        top: auto;
+        bottom: 0;
+        margin-block: 0;
+    }
+
+    #activityScrollPrev {
+        left: 12px;
+    }
+
+    #activityScrollNext {
+        right: 12px;
+    }
 }
 
 .otherActivity,
@@ -250,8 +324,7 @@ div#activityStrip::-webkit-scrollbar {
 }
 
 .activityLogoLarge[src^="data:"] {
-  border-radius: 5px;
-  width: 96px;
+  border-radius: 6px;
 }
 
 #activityLogoSmall,
@@ -490,7 +563,6 @@ border: 1px solid var(--liquid-glass-button-border);
     width: 0%;
     transition: width 0.5s;
 }
-.otherActivityInfo,
 #amActivityInfo {
     width: 100%;
     transition: width 0.2s;
@@ -499,91 +571,262 @@ border: 1px solid var(--liquid-glass-button-border);
     flex: 1;
 }
 
-/* A program, laid out like the last-played card below: the heading on its
-   own line with the clock at its other end, then the icon beside what it is
-   doing. Programs often say very little - a name and nothing else - and a
-   card that size has nothing to fill a tall one with. */
+/* A program, laid out like the playing music card: its picture on top, then
+   its name, what it's doing and for how long. Same width as the music card,
+   and as tall as every other card in the strip. */
 .otherActivity {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: 12px;
-    width: 300px;
+    flex-direction: column;
+    align-items: stretch;
+    width: 250px;
     max-width: calc(100vw - 56px);
     min-width: 0;
 }
 
-.otherActivity .titleActivity {
-    flex-basis: 100%;
-    margin-bottom: 0;
-    gap: 12px;
+/* Takes whatever height the text leaves, at least enough for a 120px picture
+   with 14px above and below. The picture itself is in .activityStageBox, out
+   of the flow, so it never makes the card taller: the tallest card's text
+   sets the height, and pictures grow to fill what's left. */
+.activityStage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: calc(120px + 28px);
 }
 
-.otherActivity .activityHeading {
+/* A size container, so the pictures inside can be sized against the room
+   it has (cqw and cqh) - a percentage height can't see it. Square pictures
+   stop at --picture-max, so a card with little to say gets a bigger picture
+   rather than a wall of one. */
+.activityStageBox {
+    --picture-max: 160px;
+    position: absolute;
+    inset: 14px 0;
     display: flex;
     align-items: center;
-    min-width: 0;
+    justify-content: center;
+    container-type: size;
 }
 
-.otherActivity .activityName {
-    margin-top: 0;
+/* A console game's case: the cover with a white band over it and a frame in
+   the console's colour along the top, right and bottom, the way the real
+   box looks from the front. The left is the spine side, so no frame there. */
+.gameCase {
+    display: flex;
+    flex-direction: column;
+    height: min(100cqh, var(--picture-max));
+    aspect-ratio: 101 / 120;
+    border: 3px solid var(--case-color);
+    border-left: 0;
+    border-radius: 4px;
+    background-color: var(--case-color);
     overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
-.otherActivity .activityClock {
-    flex: none;
-    margin: 0 0 0 auto;
-    font-size: 0.9em;
-    white-space: nowrap;
-}
-
-.otherActivity .activityClock.hide {
+.gameCase.hide {
     display: none;
 }
 
-/* Spacing for the row under the heading. Only there when there is a row:
-   a card with a name and nothing else is just the heading. */
-.otherActivity .activityLogoLarge,
-.otherActivity .otherActivityInfo {
-    margin-top: 10px;
+.gameCase.playstation {
+    --case-color: #0a5fd6;
 }
 
-.otherActivity .activityLogoLarge {
+.gameCase.xbox {
+    --case-color: #107c10;
+}
+
+.gameCaseBand {
     flex: none;
-    width: 64px;
-    height: 64px;
-    margin-left: 0;
-    margin-right: 0;
-    margin-bottom: 0;
-    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    height: 16px;
+    padding-left: 6px;
+    background-color: #fff;
+    color: #000;
+    font-size: 11px;
+}
+
+.gameCaseLogo {
+    margin: 0;
+}
+
+.gameCaseCover {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
     object-fit: cover;
 }
 
-.otherActivity .otherActivityInfo {
-    flex: 1;
-    min-width: 0;
-    width: auto;
+/* The program's own image, at its own shape: as big as fits the box, wide
+   ones up to the card's width, square and tall ones up to --picture-max high.
+   --ratio is its width over its height, from rememberShape() in presence.js
+   once it has loaded. Until then it is square. */
+.activityArt {
+    position: relative;
+    display: block;
+    line-height: 0;
 }
 
-.otherActivity .otherActivityInfo:empty,
-.otherActivity .otherActivityInfo.hide {
+.activityArt.hide {
     display: none;
 }
 
-.otherActivity .activityDetails,
-.otherActivity .activityState {
-    margin-top: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+.otherActivity .activityLogoLarge {
+    --ratio: 1;
+    display: block;
+    width: min(100cqw, min(100cqh, var(--picture-max)) * var(--ratio));
+    height: auto;
+    aspect-ratio: var(--ratio);
+    margin: 0;
+    border-radius: 6px;
+    object-fit: cover;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
-.otherActivity .activityProgressTrack {
-    flex-basis: 100%;
+/* The small image on the large one's corner, the way Discord shows it. The
+   ring is the page's colour, so it looks cut out of the picture. */
+.activityLogoSmall {
+    position: absolute;
+    right: -10px;
+    bottom: -10px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 3px solid var(--background-color);
+    background-color: var(--background-color);
+    object-fit: cover;
+}
+
+/* Only a small image, or no image at all: a square tile with that image at
+   its own size in the middle, or the program's icon. */
+.activityTile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(100cqw, 100cqh, var(--picture-max));
+    aspect-ratio: 1;
+    border-radius: 6px;
+    background-color: var(--card-background-color);
+    color: var(--subtitle-color);
+    font-size: 48px;
+}
+
+.activityTile.hide {
+    display: none;
+}
+
+.activityTileIcon {
+    margin: 0;
+}
+
+.activityTileIcon.hide {
+    display: none;
+}
+
+.activityTileImage {
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    object-fit: cover;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* The name, then up to three lines under it, like a song's title and artist.
+   They wrap rather than cut off: the card grows, and the others with it. The
+   colours are the music card's: its song title is --subtitle-color, the
+   stronger of the two, and its artist --paragraph-color. */
+.otherActivity .activityName {
+    margin: 0;
+    font-size: 1em;
+    font-weight: normal;
+    color: var(--subtitle-color);
+}
+
+.otherActivity .activityDetails,
+.otherActivity .activityState,
+.otherActivity .activityClock {
+    margin: 4px 0 0;
+    color: var(--paragraph-color);
+}
+
+.otherActivity .activityProgressTrack,
+.otherActivity .activityLiveTrack {
+    flex: none;
     margin-top: 10px;
     margin-bottom: 0;
+}
+
+.activityLiveTrack.hide {
+    display: none;
+}
+
+/* Nothing to fill without an end, so a short piece of the bar drifts from
+   one end to the other and back, to say it's happening now. A transform, so
+   it doesn't lay the card out again every frame: 186% of its own width is
+   the 65% of the track beside it. */
+.activityLiveBar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 35%;
+    border-radius: 5px;
+    background-color: var(--accent-color);
+    animation: activity-live 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes activity-live {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(186%);
+    }
+}
+
+html.reduce-motion .activityLiveBar {
+    animation: none;
+}
+
+/* A console game's store badge, laid out like the Apple Music one: centred
+   under the bar, the same 41px tall. */
+.storeBadge {
+    display: flex;
+    justify-content: center;
+    margin: 10px auto 3px;
+}
+
+.storeBadge.hide {
+    display: none;
+}
+
+.storeBadgeImage {
+    height: 41px;
+    width: auto;
+}
+
+/* The playing music card the same way: no heading, the record in a stage
+   that grows with the card, up to 140px. The last-played layout below keeps
+   its heading, which says "Last played" and when. */
+#amActivity:not(.lastPlayed) .titleActivity {
+    display: none;
+}
+
+#amActivity:not(.lastPlayed) #amActivityImages {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: calc(120px + 28px);
+}
+
+/* Out of the flow like a program's picture, and centred by the auto margins
+   between the 14px insets. */
+#amActivity:not(.lastPlayed) #amActivityLogoLarge {
+    position: absolute;
+    inset: 14px 0;
+    width: auto;
+    height: min(100% - 28px, 140px);
+    aspect-ratio: 1;
+    margin: auto;
 }
 
 /* With nothing playing, the music card shows the last song instead (see
@@ -610,16 +853,15 @@ border: 1px solid var(--liquid-glass-button-border);
    the song rather than above it. The heading keeps its own line on top, with
    when it stopped at its other end.
 
-   On a phone it shrinks to the scroller's width, less its 12px margins each
-   side. That is 100cqi rather than 100%: the strip's grid
-   column is sized from the card, so a percentage max-width was ignored while
-   sizing it and the card stayed 440px, wider than the screen. */
+   Docked under the strip rather than in it (see placeMusicCard() in
+   presence.js), so on a phone it shrinks to the card's width, less its 12px
+   margins each side. */
 #amActivity.lastPlayed {
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
     column-gap: 12px;
-    width: min(440px, 100cqi - 24px);
+    width: min(440px, 100% - 24px);
     max-width: none;
 }
 
@@ -714,12 +956,6 @@ html.presence-reserve .presenceWrapper {
     min-height: var(--presence-reserve) !important;
 }
 
-/* Arrives with the card on load, so it comes into focus alongside it rather
-   than popping in sharp underneath a card that is still blurred. */
-.presenceWrapper:has(#loadedPresence.revealing) .cardButtons {
-    animation: presence-focus-in .32s cubic-bezier(.2, .7, .3, 1) both;
-}
-
 .progress-bar {
     height: 100%;
     background-color: var(--accent-color);
@@ -751,30 +987,75 @@ html.reduce-motion .progress-bar {
     width: auto;
 }
 
-/* Lyrics and Recently played, side by side under the card. They wrap onto
-   two lines on a narrow phone rather than squeezing their labels. */
-.cardButtons {
+/* Lyrics and Recently played, in the music card's top corners - Lyrics on
+   the left, Recently played on the right - so it's clear they belong to it.
+   Icons only: font-size 0 hides the words without taking them out, so
+   screen readers still say them, and i18n.js still swaps them like any
+   other button's (it rewrites the text in place). The tooltip says them too,
+   from labelCardCorners() in presence.js. */
+#amActivity {
+    position: relative;
+}
+
+.cardCorner {
+    position: absolute;
+    top: 8px;
+    z-index: 1;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 12px;
-}
-
-/* Both hidden - nothing playing and nothing played - so no gap is left. */
-.cardButtons:not(:has(> .button:not(.hide))) {
-    display: none;
-}
-
-#recentBtn {
-    margin: 0;
-    justify-content: center;
     align-items: center;
-    display: flex;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: transparent;
+    color: var(--paragraph-color);
+    font: inherit;
+    font-size: 0;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
 }
 
-#recentBtn.hide {
+.cardCorner.hide {
     display: none;
+}
+
+.cardCorner > i {
+    margin: 0;
+    width: auto;
+    font-size: 16px;
+}
+
+/* A tint behind it, the colour staying put - as with every button here. */
+.cardCorner:hover {
+    background-color: color-mix(in srgb, var(--paragraph-color) 14%, transparent);
+}
+
+.cardCorner:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 1px;
+}
+
+#lyricsBtn.cardCorner {
+    left: 8px;
+}
+
+#recentBtn.cardCorner {
+    right: 8px;
+}
+
+/* The last-played card has its heading along the top, with when it stopped
+   on the right. Recently played goes after that, level with it, and the
+   time moves over to make room. */
+#amActivity.lastPlayed #recentBtn.cardCorner {
+    top: 6px;
+    right: 6px;
+}
+
+#amActivity.lastPlayed:has(#recentBtn:not(.hide)) #amLastPlayedAgo {
+    margin-right: 30px;
 }
 
 #presenceRefresh {
@@ -800,25 +1081,30 @@ html.reduce-motion .progress-bar {
 }
 /* ---------- Placeholders while things load ----------
 
-   The music card's placeholder (the shared look is in styles.css). When the
-   last visit ended with something playing, settings.js holds the card's room
+   The activity cards' placeholder (the shared look is in styles.css). When
+   the last visit ended with something showing, settings.js holds the room
    open before anything has loaded (presence-reserve, above). This stands in
-   that room until the card arrives - shaped like the Apple Music card, with
-   the Lyrics button under it, measured off the real ones.
+   that room until the cards arrive, shaped like what was there: a row with
+   the playing music card first and then a card per program, all as tall as
+   the real row was (--presence-reserve-row), and the last-played card docked
+   under it. Each piece is measured off the real ones.
 
-   It sits over the room rather than in the layout, where the card will be,
+   It sits over the room rather than in the layout, where the cards will be,
    so when the room is let go (slideCard() in presence.js) it fades away
-   while the card comes into focus in the same place, with no gap between. */
+   while the cards come into focus in the same place, with no gap between. */
 .presenceWrapper {
     position: relative;
 }
 
+/* The wrapper's padding and #loadedPresence's margin; each card brings its
+   own 12px, as the real ones do. */
+/* width: 100% rather than right: 0, which came out wider than the wrapper
+   (720px in a 600px one) and let the row run past the strip's edge. */
 .presenceSkeleton {
     position: absolute;
-    /* The wrapper's padding, #loadedPresence's margin and the card's own. */
-    top: 36px;
-    left: 50%;
-    translate: -50% 0;
+    top: 24px;
+    left: 0;
+    width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -834,12 +1120,25 @@ html.presence-reserve .presenceSkeleton {
     transition: none;
 }
 
+/* Like #activityStrip: centred while it fits, from the left once it doesn't,
+   and anything past the edge cut off rather than scrolled. */
+.skeletonStrip {
+    display: flex;
+    justify-content: safe center;
+    max-width: 100%;
+    overflow: hidden;
+}
+
 .presenceSkeletonCard {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    flex: none;
+    box-sizing: border-box;
     width: 250px;
-    height: 310px;
+    height: var(--presence-reserve-row, 321px);
+    margin: 12px;
     padding: 12px;
     border-radius: 12px;
     background-color: var(--card-background-color);
@@ -850,73 +1149,107 @@ html.presence-reserve .presenceSkeleton {
     border: 1px solid var(--liquid-glass-button-border);
 }
 
-.presenceSkeleton .skeletonHeading {
-    width: 110px;
-    height: 16px;
-    margin-top: 3px;
+/* Which cards show, from what settings.js found: the music card unless the
+   last visit had none playing, and as many program cards as it had. */
+html.presence-reserve-last .skeletonMusic,
+html.presence-reserve-programs .skeletonMusic {
+    display: none;
 }
 
-/* 96px, like the cover: measured mid-spin, the cover's box is wider. */
-.presenceSkeleton .skeletonArt {
-    align-self: center;
-    width: 96px;
-    height: 96px;
-    margin-top: 28px;
+.skeletonProgram {
+    display: none;
+}
+
+html[data-reserve-cards="1"] .skeletonProgram:nth-child(-n + 1 of .skeletonProgram),
+html[data-reserve-cards="2"] .skeletonProgram:nth-child(-n + 2 of .skeletonProgram),
+html[data-reserve-cards="3"] .skeletonProgram:nth-child(-n + 3 of .skeletonProgram),
+html[data-reserve-cards="4"] .skeletonProgram {
+    display: flex;
+}
+
+/* Lyrics and Recently played in the music card's top corners (.cardCorner). */
+.presenceSkeleton .skeletonCorner {
+    position: absolute;
+    top: 8px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
 }
 
+.presenceSkeleton .skeletonCornerLeft {
+    left: 8px;
+}
+
+.presenceSkeleton .skeletonCornerRight {
+    right: 8px;
+}
+
+/* The picture's room, taking what the lines under it leave, as on the real
+   cards (.activityStage). */
+.presenceSkeleton .skeletonStage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    flex: 1 1 0;
+    min-height: 0;
+    padding: 14px 0;
+}
+
+/* The record: up to 140px, like the real one. */
+.skeletonMusic .skeletonArt {
+    height: min(100%, 140px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+}
+
+/* A program's picture: square, up to 160px, like a case or a tile. */
+.presenceSkeleton .skeletonPicture {
+    height: min(100%, 160px);
+    aspect-ratio: 1;
+    border-radius: 6px;
+}
+
 .presenceSkeleton .skeletonTitle {
+    flex: none;
     width: 70%;
     height: 15px;
-    margin-top: 22px;
+    margin-top: 2px;
 }
 
 .presenceSkeleton .skeletonArtist {
+    flex: none;
     width: 45%;
     height: 13px;
-    margin-top: 15px;
+    margin-top: 11px;
 }
 
 .presenceSkeleton .skeletonProgress {
+    flex: none;
     width: 100%;
     height: 5px;
     margin-top: 13px;
 }
 
+.skeletonProgram .skeletonProgress {
+    margin-bottom: 1px;
+}
+
 .presenceSkeleton .skeletonBadge {
+    flex: none;
     align-self: center;
     width: 141px;
     height: 41px;
-    margin-top: 14px;
+    margin-top: 12px;
+    margin-bottom: 3px;
     border-radius: 8px;
 }
 
-.presenceSkeleton .skeletonButtons {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 24px;
-}
-
-.presenceSkeleton .skeletonButton {
-    width: 105px;
-    height: 45px;
-    border-radius: 999px;
-}
-
-.presenceSkeleton .skeletonRecentButton {
-    width: 173px;
-}
-
-/* The last-played card instead (#amActivity.lastPlayed, above): wide
-   and short, the heading over a square cover with the song beside it, and
-   Recently played under it rather than Lyrics. settings.js picks it when the
-   last visit ended on that card. */
+/* The last-played card instead (#amActivity.lastPlayed, above): wide and
+   short, docked under the row - the heading over a square cover with the
+   song beside it, when it stopped on the right, and Recently played in the
+   corner after that. settings.js picks it when the last visit ended on it. */
 .presenceSkeletonLast {
-    display: none;
-}
-
-html.presence-reserve-last .presenceSkeletonCard {
     display: none;
 }
 
@@ -929,24 +1262,30 @@ html.presence-reserve-last .presenceSkeletonLast {
     align-items: center;
     column-gap: 12px;
     width: 440px;
-    max-width: calc(100vw - 48px);
+    max-width: calc(100% - 24px);
     height: auto;
-    box-sizing: border-box;
 }
 
 /* Each bar as tall as the line of text it stands in for, less a little. */
 .presenceSkeletonLast .skeletonHeading {
     grid-area: heading;
     width: 90px;
+    height: 16px;
     margin: 3px 0 13px;
 }
 
+/* Moved over for the corner button, as the real time is. */
 .presenceSkeletonLast .skeletonAgo {
     grid-area: ago;
     width: 64px;
     height: 13px;
-    margin: 4px 0 14px;
+    margin: 4px 30px 14px 0;
     border-radius: 999px;
+}
+
+.presenceSkeletonLast .skeletonCornerRight {
+    top: 6px;
+    right: 6px;
 }
 
 .presenceSkeletonLast .skeletonArt {
@@ -963,13 +1302,10 @@ html.presence-reserve-last .presenceSkeletonLast {
     flex-direction: column;
 }
 
-html.presence-reserve-last .presenceSkeleton .skeletonButtons {
-    margin-top: 30px;
+.presenceSkeletonLast .skeletonTitle {
+    margin-top: 0;
 }
 
-html.presence-reserve-last .presenceSkeleton .skeletonLyricsButton {
-    display: none;
-}
 .presenceSkeletonLast .skeletonArtist {
     width: 40%;
     margin-top: 16px;
@@ -1007,9 +1343,11 @@ html.presence-reserve-last .presenceSkeleton .skeletonLyricsButton {
        the rows. */
     scrollbar-width: none;
     text-align: left;
-    /* Fades the rows out at an edge with more past it. recentlyPlayed.js
-       sets fadeTop and fadeBottom as the list scrolls, so the first song is
-       not dimmed while it is already at the top. */
+    /* Fades the rows out at an edge with more past it. updateFades() in
+       recentlyPlayed.js sets how deep each one is as the list scrolls - as
+       deep as what is left that way, up to 32px - so the first song is not
+       dimmed while it is already at the top, and a fade is gone the moment
+       its end is reached. */
     --recent-fade-top: 0px;
     --recent-fade-bottom: 0px;
     -webkit-mask-image: linear-gradient(to bottom,
@@ -1018,37 +1356,10 @@ html.presence-reserve-last .presenceSkeleton .skeletonLyricsButton {
     mask-image: linear-gradient(to bottom,
         transparent, #000 var(--recent-fade-top),
         #000 calc(100% - var(--recent-fade-bottom)), transparent);
-    transition: --recent-fade-top .2s ease, --recent-fade-bottom .2s ease;
-}
-
-.recentList.fadeTop {
-    --recent-fade-top: 32px;
-}
-
-.recentList.fadeBottom {
-    --recent-fade-bottom: 32px;
 }
 
 .recentList::-webkit-scrollbar {
     display: none;
-}
-
-/* Registered so the fades can ease in and out; a browser without @property
-   just snaps them. */
-@property --recent-fade-top {
-    syntax: "<length>";
-    inherits: false;
-    initial-value: 0px;
-}
-
-@property --recent-fade-bottom {
-    syntax: "<length>";
-    inherits: false;
-    initial-value: 0px;
-}
-
-html.reduce-motion .recentList {
-    transition: none;
 }
 
 .recentList:empty {

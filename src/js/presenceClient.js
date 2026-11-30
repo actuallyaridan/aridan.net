@@ -484,9 +484,12 @@
    *                                             the agent sends every image
    *
    * Unusable routes are null, so `art.mzstatic?.(512)` is how to read them.
+   *
+   * `which` is the asset to read: the large image unless asked for the small
+   * one, which a program card shows on the large one's corner.
    */
-  function artwork(activity) {
-    const image = activity?.assets?.large_image || "";
+  function artwork(activity, which = "large_image") {
+    const image = activity?.assets?.[which] || "";
     if (!image) return null;
 
     const EXTERNAL = "mp:external/";
@@ -511,7 +514,10 @@
         // With Discord closed, the agent swaps Cider's animated cover for
         // Apple's still and sends the animated one alongside. It cannot be
         // resized or read by a canvas, so it is only ever the card's top rung.
-        let animated = activity.assets.large_image_animated;
+        let animated = null;
+        if (which === "large_image") {
+          animated = activity.assets.large_image_animated;
+        }
         if (!animated || !animated.startsWith("https://")) animated = null;
 
         return {

@@ -163,27 +163,58 @@
                     <!-- Stands in the room held for the card until the card itself arrives
                          - see "Placeholders while things load" in presence.css. -->
                     <div class="presenceSkeleton skeleton" aria-hidden="true">
-                        <div class="presenceSkeletonCard">
-                            <span class="skeletonBar skeletonHeading"></span>
-                            <span class="skeletonBar skeletonArt"></span>
-                            <span class="skeletonBar skeletonTitle"></span>
-                            <span class="skeletonBar skeletonArtist"></span>
-                            <span class="skeletonBar skeletonProgress"></span>
-                            <span class="skeletonBar skeletonBadge"></span>
+                        <!-- The row of cards, as many as the last visit had. -->
+                        <div class="skeletonStrip">
+                            <!-- A song playing: the corner buttons, the record, the song. -->
+                            <div class="presenceSkeletonCard skeletonMusic">
+                                <span class="skeletonBar skeletonCorner skeletonCornerLeft"></span>
+                                <span class="skeletonBar skeletonCorner skeletonCornerRight"></span>
+                                <span class="skeletonStage">
+                                    <span class="skeletonBar skeletonArt"></span>
+                                </span>
+                                <span class="skeletonBar skeletonTitle"></span>
+                                <span class="skeletonBar skeletonArtist"></span>
+                                <span class="skeletonBar skeletonProgress"></span>
+                                <span class="skeletonBar skeletonBadge"></span>
+                            </div>
+                            <!-- A program: its picture, its name, a line, the bar. Up to four;
+                                 settings.js says how many the last visit had. -->
+                            <div class="presenceSkeletonCard skeletonProgram">
+                                <span class="skeletonStage"><span class="skeletonBar skeletonPicture"></span></span>
+                                <span class="skeletonBar skeletonTitle"></span>
+                                <span class="skeletonBar skeletonArtist"></span>
+                                <span class="skeletonBar skeletonProgress"></span>
+                            </div>
+                            <div class="presenceSkeletonCard skeletonProgram">
+                                <span class="skeletonStage"><span class="skeletonBar skeletonPicture"></span></span>
+                                <span class="skeletonBar skeletonTitle"></span>
+                                <span class="skeletonBar skeletonArtist"></span>
+                                <span class="skeletonBar skeletonProgress"></span>
+                            </div>
+                            <div class="presenceSkeletonCard skeletonProgram">
+                                <span class="skeletonStage"><span class="skeletonBar skeletonPicture"></span></span>
+                                <span class="skeletonBar skeletonTitle"></span>
+                                <span class="skeletonBar skeletonArtist"></span>
+                                <span class="skeletonBar skeletonProgress"></span>
+                            </div>
+                            <div class="presenceSkeletonCard skeletonProgram">
+                                <span class="skeletonStage"><span class="skeletonBar skeletonPicture"></span></span>
+                                <span class="skeletonBar skeletonTitle"></span>
+                                <span class="skeletonBar skeletonArtist"></span>
+                                <span class="skeletonBar skeletonProgress"></span>
+                            </div>
                         </div>
-                        <!-- The same for when the last visit ended on the last-played card. -->
+                        <!-- The last-played card, docked under the row, with Recently
+                             played in its corner. -->
                         <div class="presenceSkeletonCard presenceSkeletonLast">
                             <span class="skeletonBar skeletonHeading"></span>
                             <span class="skeletonBar skeletonAgo"></span>
+                            <span class="skeletonBar skeletonCorner skeletonCornerRight"></span>
                             <span class="skeletonBar skeletonArt"></span>
                             <span class="skeletonLines">
                                 <span class="skeletonBar skeletonTitle"></span>
                                 <span class="skeletonBar skeletonArtist"></span>
                             </span>
-                        </div>
-                        <div class="skeletonButtons">
-                            <span class="skeletonBar skeletonButton skeletonLyricsButton"></span>
-                            <span class="skeletonBar skeletonButton skeletonRecentButton"></span>
                         </div>
                     </div>
                     <div id="presenceCard">
@@ -196,12 +227,12 @@
                             <!-- Single child so #loadedPresence can collapse as one 0fr/1fr grid row. -->
                             <div id="loadedPresenceInner">
                                 <div id="activityScroller">
-                                    <button type="button" id="activityScrollPrev" class="button activityNav hide"
+                                    <button type="button" id="activityScrollPrev" class="activityNav hide"
                                         title="Previous activity" aria-label="Previous activity"
                                         aria-controls="activityStrip">
                                         <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
                                     </button>
-                                    <button type="button" id="activityScrollNext" class="button activityNav hide"
+                                    <button type="button" id="activityScrollNext" class="activityNav hide"
                                         title="Next activity" aria-label="Next activity" aria-controls="activityStrip">
                                         <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
                                     </button>
@@ -240,56 +271,74 @@
                                                 <img src="/assets/media/icons/listenOnAppleMusic.svg"
                                                     alt="A black button with the Apple Music logo and text that says 'Listen on Apple Music'." />
                                             </a>
+                                            <!-- In the card's top corners, so it's clear whose they are:
+                                                 Lyrics on the left, Recently played on the right. Icons
+                                                 only; the words are still in them for screen readers,
+                                                 and in the tooltip - see presence.css. -->
+                                            <button type="button" id="lyricsBtn" class="cardCorner hide">
+                                                <i class="fa-solid fa-closed-captioning" aria-hidden="true"></i>Lyrics
+                                            </button>
+                                            <button type="button" id="recentBtn" class="cardCorner hide" aria-haspopup="dialog">
+                                                <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>Recently played
+                                            </button>
                                         </div>
                                         <!-- One of these per program, cloned in presence.js and put
                                              after the music card, oldest first. Laid out like the
-                                             last-played card, and stacked two to a column. -->
+                                             playing music card: the picture, then what it is. -->
                                         <template id="otherActivityTemplate">
                                             <div class="otherActivity">
-                                                <span class="titleActivity">
-                                                    <span class="activityHeading">
-                                                        <i class="fa-regular fa-window-maximize" aria-hidden="true"></i>
-                                                        <h3 class="activityName"></h3>
-                                                    </span>
-                                                    <!-- How long it has been open, or how long is left. -->
-                                                    <p class="activityClock subtitleColor">
-                                                        <span class="activityTime">-:-</span>
-                                                        <span class="activityRemaining hide">remaining</span>
-                                                        <span class="activityElapsed hide">elapsed</span>
-                                                    </p>
-                                                    <div class="lds-ring smallLoader">
-                                                        <div></div>
-                                                        <div></div>
-                                                        <div></div>
-                                                        <div></div>
+                                                <!-- One of three pictures, picked in fillOtherCard(): a
+                                                     console game's case, the program's own image with
+                                                     its small one on the corner, or a tile. -->
+                                                <div class="activityStage">
+                                                    <div class="activityStageBox">
+                                                        <div class="gameCase hide">
+                                                            <div class="gameCaseBand">
+                                                                <i class="gameCaseLogo" aria-hidden="true"></i>
+                                                            </div>
+                                                            <img class="gameCaseCover" draggable="false" alt=""
+                                                                src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+                                                        </div>
+                                                        <span class="activityArt hide">
+                                                            <img class="activityLogoLarge" draggable="false" alt=""
+                                                                src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+                                                            <img class="activityLogoSmall" draggable="false" alt=""
+                                                                src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+                                                        </span>
+                                                        <div class="activityTile hide">
+                                                            <i class="activityTileIcon" aria-hidden="true"></i>
+                                                            <img class="activityTileImage" draggable="false" alt=""
+                                                                src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+                                                        </div>
                                                     </div>
-                                                </span>
-                                                <img class="activityLogoLarge" draggable="false" width="64" height="64"
-                                                    alt="Activity icon" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
-                                                <div class="otherActivityInfo">
-                                                    <p class="activityDetails titleColor"></p>
-                                                    <p class="activityState subtitleColor"></p>
                                                 </div>
-                                                <!-- Only for something with an end to count down to. -->
+                                                <h3 class="activityName"></h3>
+                                                <p class="activityDetails"></p>
+                                                <p class="activityState"></p>
+                                                <!-- "Playing for 1:36:34", or how long is left. -->
+                                                <p class="activityClock"></p>
+                                                <!-- For something with an end to count down to. -->
                                                 <div class="progress-bar-container activityProgressTrack hide"
                                                     role="progressbar" aria-label="Activity progress" aria-valuemin="0"
                                                     aria-valuemax="100" aria-valuenow="0">
                                                     <div class="progress-bar activityProgressBar"></div>
                                                 </div>
+                                                <!-- For something with only a start: there is nothing to
+                                                     fill, so it drifts back and forth to say it's live. -->
+                                                <div class="progress-bar-container activityLiveTrack hide" aria-hidden="true">
+                                                    <div class="activityLiveBar"></div>
+                                                </div>
+                                                <!-- The store's own badge, like Apple Music's, for a
+                                                     console that has one - see CONSOLES in presence.js. -->
+                                                <a class="storeBadge hide" target="_blank" rel="noopener">
+                                                    <img class="storeBadgeImage" draggable="false" alt="">
+                                                </a>
                                             </div>
                                         </template>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="cardButtons">
-                        <button type="button" id="lyricsBtn" class="button hide">
-                            <i class="fa-solid fa-closed-captioning" aria-hidden="true"></i>Lyrics
-                        </button>
-                        <button type="button" id="recentBtn" class="button hide" aria-haspopup="dialog">
-                            <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>Recently played
-                        </button>
                     </div>
                     <button type="button" id="presenceRefresh" class="button hide">
                         <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>Refresh
