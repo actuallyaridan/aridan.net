@@ -35,7 +35,8 @@
         "main .section > p",
         "main a.button",
         "main .pi-label",
-        "main .hackGrid .pi-num",
+        "main ul.specChips .chipValue",
+        "main dl.specSheet > dd",
         "main .pi-stat-label",
         "main #presenceRefresh",
         "main #lyricsBtn",
@@ -85,6 +86,7 @@
         ["#mobileMenuID [aria-label]", "aria-label"],
         ["#mobileMenuID[aria-label]", "aria-label"],
         ["main .projectFilter[aria-label]", "aria-label"],
+        ["main ul.specChips > li[title]", "title"],
         ["footer [title]", "title"],
         ["footer [aria-label]", "aria-label"]
     ];

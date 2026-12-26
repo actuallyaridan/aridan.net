@@ -1409,6 +1409,166 @@ ul.specs {
     color: var(--paragraph-color);
 }
 
+/* The Hobbies page's Hackintosh parts, as pills that wrap. The icon stands in
+   for the label, which is still there for screen readers (.visuallyHidden)
+   and as a tooltip (title). */
+ul.specChips {
+    /* The plain ul rule stacks its items; these flow in a row and wrap. */
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: .5rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Without this the section's column shrinks to its short intro line and
+   the pills wrap far earlier than they need to. */
+.section > div:has(> ul.specChips) {
+    width: 100%;
+}
+
+ul.specChips > li {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .45rem .85rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background-color: var(--card-background-color);
+    color: var(--title-color);
+    font-size: .95rem;
+}
+
+ul.specChips i {
+    color: var(--secondary-title-color);
+}
+
+/* The same glass as the Pi-hole page's cards. */
+.style-liquid-glass ul.specChips > li {
+    background-color: var(--liquid-glass-button-background);
+    border-color: var(--liquid-glass-button-border);
+}
+
+/* A screenshot taken in both themes (the Hobbies page's About This Mac):
+   the light one, unless the site is in its dark theme. settings.js always
+   resolves "auto" to theme-light or theme-dark, so one class is enough. */
+.themedShot {
+    margin: 1rem 0 0;
+}
+
+/* As with the chips, the section's column would otherwise shrink to fit. */
+.section > div:has(> .themedShot) {
+    width: 100%;
+}
+
+.themedShot > img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 2px solid var(--border-color);
+    border-radius: 15px;
+}
+
+.themedShot > .forDark {
+    display: none;
+}
+
+.theme-dark .themedShot > .forLight {
+    display: none;
+}
+
+.theme-dark .themedShot > .forDark {
+    display: block;
+}
+
+/* The Hobbies page's kext list: a name on the left, what it does on the
+   right, hairlines between. */
+
+/* As with the chips, the section's column would otherwise shrink to fit. */
+.section > div:has(> dl.specSheet) {
+    width: 100%;
+}
+
+dl.specSheet {
+    display: grid;
+    /* 15.5rem fits the longest name, AMDRyzenCPUPowerManagement. */
+    grid-template-columns: 15.5rem 1fr;
+    column-gap: 1.5rem;
+    margin: 0;
+}
+
+dl.specSheet > dt,
+dl.specSheet > dd {
+    margin: 0;
+    padding: .7rem 0;
+    border-top: 1px solid var(--border-color);
+}
+
+dl.specSheet > dt {
+    color: var(--title-color);
+    font-weight: 500;
+}
+
+dl.specSheet > dd {
+    color: var(--paragraph-color);
+    line-height: 1.5;
+}
+
+/* Each name links to the kext's project. A dotted line hints that it's
+   clickable without making the list look like a page of links; hovering
+   only firms the line up, the text keeps its colour. */
+dl.specSheet > dt > a {
+    color: inherit;
+    text-decoration: underline dotted;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--paragraph-color);
+    transition: text-decoration-color .2s ease;
+}
+
+dl.specSheet > dt > a:hover {
+    text-decoration-style: solid;
+    text-decoration-color: currentColor;
+}
+
+/* Too narrow for two columns: the name goes above its description, and
+   only the name keeps the line above it, so each pair reads as one. */
+@container page (max-width: 560px) {
+    dl.specSheet {
+        grid-template-columns: 1fr;
+    }
+
+    dl.specSheet > dt {
+        padding-bottom: .15rem;
+    }
+
+    dl.specSheet > dd {
+        padding-top: 0;
+        border-top: none;
+    }
+}
+
+/* A little room between the list and the paragraphs on either side. */
+.section-content + dl.specSheet {
+    margin-top: .75rem;
+}
+
+dl.specSheet + .section-content {
+    margin-top: 1.5rem;
+}
+
+/* The Hobbies page's boot arguments, each named inline at the start of its
+   paragraph. The global code rule would make a padded block of it. */
+.bootArg > code {
+    display: inline;
+    margin: 0;
+    padding: 2px 6px;
+    border-radius: 5px;
+    color: var(--title-color);
+}
+
 .hide {
     display: none;
 }
@@ -2952,6 +3112,16 @@ img[src="/assets/uploads/images/itcare.webp"] {
 img[src="/assets/uploads/images/vaxjo.webp"] {
     aspect-ratio: 224 / 224;
     background-image: url(data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAACQBACdASoYABgAPt1mq1EopSOiqAgBEBuJaQAALnYtCfYfd+5eIyTZMrUJXwAA/vTTy5n1DEXyesOkhqigAOQdkgzzd0TtfySOAAUt5cq5wvBzQbTLlMieiieXPAoiMtHUw8fAxBmTeogKv4b/nlGFlb45tyPe+o5GaAAA);
+}
+
+img[src="/assets/uploads/images/hackintosh-about-light.webp"] {
+    aspect-ratio: 1920 / 1080;
+    background-image: url(data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAADQAwCdASoYAA4APt0+s1SooiWjmAEQG4llAJ0AIdi+vWlGXnG3MAAA/H/S3ElS1iRpbfxM5XoJY2U9SXPePRoObZ2+Zn97COmopSvqm1Asp8AxXHHhT1xelrOzpsjIZ8AAAA==);
+}
+
+img[src="/assets/uploads/images/hackintosh-about-dark.webp"] {
+    aspect-ratio: 1920 / 1080;
+    background-image: url(data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAACQAwCdASoYAA4APt1ep00opSOiMAgBEBuJZwAAW8ToGPpzYjcAAP71bk+lYvXNAGPQWJi6HJ39PXrDpAundZluT+j/oqHM2dhHh0hl7/XqsVVLwAA=);
 }
 
 img[src="/assets/uploads/images/ipod-video.webp"] {

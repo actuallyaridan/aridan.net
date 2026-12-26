@@ -1098,3 +1098,45 @@ if (document.readyState === 'loading') {
 } else {
     wireScrewYouGuys();
 }
+
+/* ---------- How Did We Get Here? ----------
+ * Hovering the heading of that name on the Hobbies page - the story of how
+ * one new processor ended up as a new case, a USB card and a WiFi card -
+ * pops the achievement it's named after. The heading stays in English in
+ * every language for the same reason Randy does: it's the achievement's name.
+ */
+const HOW_DID_WE_GET_HERE_IMAGE = '/assets/uploads/images/how-did-we-get-here.webp';
+const HOW_DID_WE_GET_HERE_LINE = 'Challenge Complete! How Did We Get Here?';
+
+// Wide enough for the achievement's text to be readable; the bubble's own
+// max-width brings it down on a phone.
+const HOW_DID_WE_GET_HERE_WIDTH = 340;
+
+function wireHowDidWeGetHere() {
+    const heading = document.querySelector('[data-how-did-we-get-here]');
+    if (!heading) return;
+
+    // Floating, because i18n.js rewrites the heading's contents when the
+    // language changes, which would take a bubble inside it along too.
+    // Lined up under the words rather than the heading, which is as wide as
+    // the page.
+    const bubble = speechBubble(heading, {
+        floating: true,
+        gifWidth: HOW_DID_WE_GET_HERE_WIDTH,
+        box: function () {
+            const words = document.createRange();
+            words.selectNodeContents(heading);
+            return words.getBoundingClientRect();
+        }
+    });
+
+    onHover(heading, function () {
+        bubble.showGif(HOW_DID_WE_GET_HERE_IMAGE, HOW_DID_WE_GET_HERE_LINE);
+    }, bubble.hide);
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', wireHowDidWeGetHere);
+} else {
+    wireHowDidWeGetHere();
+}

@@ -33,7 +33,6 @@
     <link rel="stylesheet" href="/src/css/styles.css">
     <link rel="stylesheet" href="/src/css/settings.css">
     <link rel="stylesheet" href="/src/css/presence.css">
-    <link rel="stylesheet" href="/src/css/pihole.css">
     <script src="/src/js/general.js" defer></script>
     <script src="/src/js/i18n.js" defer></script>
 
@@ -117,17 +116,18 @@
                     <h2 class="section-title">My Hackintosh</h2>
                     <p class="section-content">My desktop is a Hackintosh - a PC I built from regular parts that also
                         runs macOS. It has an AMD processor, which Apple has never used in a Mac, so getting macOS on it
-                        took some extra work. It works great though, and I can boot it into Windows 11, macOS Sequoia or
+                        took some extra work. It works great though, and I can boot it into Windows 11, macOS Tahoe or
                         CachyOS Linux, whichever I need.</p>
-                </div>
-            </div>
-                    <hr class="onMobile">
-            <div class="section" data-status="hackintosh">
-                <div>
-                    <h2 class="section-title">What works</h2>
-                    <p class="section-content">Pretty much everything - graphics acceleration, WiFi and Bluetooth all
-                        work. The one thing that doesn't is Netflix (and other DRM video) in Safari, because my graphics
-                        card isn't compatible with it. It plays fine in every other browser, so it's easy to live with.</p>
+                    <p class="section-content">Tahoe is the last version of macOS that runs on Intel Macs, which makes it the last one for
+                        Hackintoshes too. So I'm enjoying it while it lasts!</p>
+                    <!-- One for each theme; styles.css shows the one matching the site's. The
+                         other is lazy, so being hidden means it is never downloaded. -->
+                    <figure class="themedShot">
+                        <img class="forLight" alt="System Settings on my Hackintosh, in Swedish, showing it as a Mac Pro with an 8-core AMD Ryzen 7, an AMD Radeon RX 6700 XT and 32GB of memory, running macOS Tahoe 26.7.3."
+                            src="/assets/uploads/images/hackintosh-about-light.webp" width="1920" height="1080" loading="lazy" decoding="async">
+                        <img class="forDark" alt="System Settings on my Hackintosh, in Swedish, showing it as a Mac Pro with an 8-core AMD Ryzen 7, an AMD Radeon RX 6700 XT and 32GB of memory, running macOS Tahoe 26.7.3."
+                            src="/assets/uploads/images/hackintosh-about-dark.webp" width="1920" height="1080" loading="lazy" decoding="async">
+                    </figure>
                 </div>
             </div>
                     <hr class="onMobile">
@@ -135,33 +135,160 @@
                 <div>
                     <h2 class="section-title">What's inside</h2>
                     <p class="section-content">If you're curious, this is what's in it:</p>
-                    <div class="pi-grid hackGrid">
-                        <div class="pi-card">
-                            <i class="fa-solid fa-microchip fa-lg" aria-hidden="true"></i>
-                            <span class="pi-num">CPU</span>
-                            <span class="pi-label">AMD Ryzen 5 3600</span>
-                        </div>
-                        <div class="pi-card">
-                            <i class="fa-solid fa-display fa-lg" aria-hidden="true"></i>
-                            <span class="pi-num">GPU</span>
-                            <span class="pi-label">Radeon RX 6700 XT</span>
-                        </div>
-                        <div class="pi-card">
-                            <i class="fa-solid fa-memory fa-lg" aria-hidden="true"></i>
-                            <span class="pi-num">RAM</span>
-                            <span class="pi-label">16GB DDR4 at 3200MHz, dual channel</span>
-                        </div>
-                        <div class="pi-card">
-                            <i class="fa-solid fa-hard-drive fa-lg" aria-hidden="true"></i>
-                            <span class="pi-num">Storage</span>
-                            <span class="pi-label">About 2TB of SSDs</span>
-                        </div>
-                        <div class="pi-card pi-card-wide">
-                            <i class="fa-solid fa-wifi fa-lg" aria-hidden="true"></i>
-                            <span class="pi-num">WiFi</span>
-                            <span class="pi-label">Fenvi T919, with Bluetooth</span>
-                        </div>
-                    </div>
+                    <ul class="specChips">
+                        <li title="Processor">
+                            <i class="fa-solid fa-microchip" aria-hidden="true"></i>
+                            <span class="visuallyHidden">Processor</span>
+                            <span class="chipValue">Ryzen 7 5800X3D</span>
+                        </li>
+                        <li title="Graphics">
+                            <i class="fa-solid fa-display" aria-hidden="true"></i>
+                            <span class="visuallyHidden">Graphics</span>
+                            <span class="chipValue">Radeon RX 6700 XT</span>
+                        </li>
+                        <li title="Memory">
+                            <i class="fa-solid fa-memory" aria-hidden="true"></i>
+                            <span class="visuallyHidden">Memory</span>
+                            <span class="chipValue">32GB DDR4</span>
+                        </li>
+                        <li title="Storage">
+                            <i class="fa-solid fa-hard-drive" aria-hidden="true"></i>
+                            <span class="visuallyHidden">Storage</span>
+                            <span class="chipValue">About 2TB of SSDs</span>
+                        </li>
+                        <li title="Motherboard">
+                            <i class="fa-solid fa-server" aria-hidden="true"></i>
+                            <span class="visuallyHidden">Motherboard</span>
+                            <span class="chipValue">ASUS Prime B450-Plus</span>
+                        </li>
+                        <li title="WiFi">
+                            <i class="fa-solid fa-wifi" aria-hidden="true"></i>
+                            <span class="visuallyHidden">WiFi</span>
+                            <span class="chipValue">Intel AX210</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+                    <hr class="onMobile">
+            <div class="section" data-status="hackintosh">
+                <div>
+                    <h2 class="section-title" data-how-did-we-get-here>How Did We Get Here?</h2>
+                    <p class="section-content">None of this was really planned. It started with the processor: the Ryzen 7 5800X3D was on sale on
+                        Cyber Monday, and it's a big step up from the Ryzen 5 3600 I had before. It's also a lot more ready
+                        for GTA VI, whenever that comes out on PC.</p>
+                    <p class="section-content">The new processor needed a better cooler, so I got an AIO water cooler. I first mounted it at the
+                        front of my old case, a Corsair 275R Airflow, with the fans pulling air in, but that made it drone.
+                        Putting it in the top instead needed a bigger case, so I switched to a Fractal North XL.</p>
+                    <p class="section-content">The North XL has a USB-C port on the front, but my motherboard has nowhere to plug one in. So I got
+                        a PCIe card for it with an ASMedia USB controller, picked because Windows, macOS and Linux all
+                        support it out of the box.</p>
+                    <p class="section-content">And while I was ordering that, I swapped the WiFi card too. The old Fenvi T919 hasn't had proper
+                        Linux drivers in over 10 years, which meant sleep problems and flaky Bluetooth on Linux. The Intel
+                        AX210 works everywhere, and thanks to ForbiddenItlwm, AirDrop and Handoff still work in macOS.</p>
+                </div>
+            </div>
+                    <hr class="onMobile">
+            <div class="section" data-status="hackintosh">
+                <div>
+                    <h2 class="section-title">Getting macOS on it</h2>
+                    <p class="section-content">macOS won't start on a PC by itself, so the computer boots into OpenCore first. It's a bootloader
+                        that gets everything ready for macOS: it tells it the computer is a 2019 Mac Pro, and loads small
+                        add-ons called kexts that teach macOS about hardware Apple never put in a Mac.</p>
+                    <p class="section-content">The processor is the trickiest part. macOS was only ever made for Intel chips and Apple's own, so it
+                        takes a set of patches from the AMD Hackintosh community before it will boot on a Ryzen at all. The
+                        graphics card needed help too - Apple supported the RX 6600 and 6800, but never the 6700 XT in
+                        between, so a kext called NootRX gets it running with full acceleration.</p>
+                </div>
+            </div>
+                    <hr class="onMobile">
+            <div class="section" data-status="hackintosh">
+                <div>
+                    <h2 class="section-title">Why a Mac Pro</h2>
+                    <p class="section-content">Every Hackintosh has to pretend to be a specific Mac, and which one it picks matters. I went with
+                        the 2019 Mac Pro because it's the closest match to my PC: it's a desktop, it has no graphics built
+                        into the processor, and it uses AMD Radeon graphics cards, just like mine. Most other Macs expect
+                        Intel's built-in graphics to be there, and my Ryzen doesn't have any.</p>
+                    <p class="section-content">It's also still supported by Tahoe. The catch is that macOS then expects a real Mac Pro's hardware,
+                        which is why a couple of the kexts below are there to keep it from complaining.</p>
+                </div>
+            </div>
+                    <hr class="onMobile">
+            <div class="section" data-status="hackintosh">
+                <div>
+                    <h2 class="section-title">What works</h2>
+                    <p class="section-content">Pretty much everything - graphics acceleration, WiFi and Bluetooth all work, and so do AirDrop and
+                        Handoff, thanks to a kext called ForbiddenItlwm for the Intel WiFi card. System Integrity Protection
+                        is still on too, just like on a real Mac. One thing that doesn't work is Netflix (and other DRM
+                        video) in Safari, because my graphics card isn't compatible with it. It plays fine in every other
+                        browser, so it's easy to live with. The motherboard's own audio doesn't work either, since Tahoe
+                        dropped AppleHDA, the driver Hackintoshes relied on for it. There are ways to hack it back in, but
+                        my sound goes through my monitor anyway, so I don't really need it.</p>
+                </div>
+            </div>
+                    <hr class="onMobile">
+            <div class="section" data-status="hackintosh">
+                <div>
+                    <h2 class="section-title">The kexts</h2>
+                    <p class="section-content">If you're curious about the details, these are the kexts that my setup loads, and what each one
+                        does:</p>
+                    <dl class="specSheet">
+                        <dt><a href="https://github.com/acidanthera/Lilu" target="_blank" rel="noopener">Lilu</a></dt>
+                        <dd>The foundation most of the others are built on. It lets them patch macOS, and each other, while the
+                            computer starts.</dd>
+                        <dt><a href="https://github.com/acidanthera/VirtualSMC" target="_blank" rel="noopener">VirtualSMC</a></dt>
+                        <dd>Stands in for the SMC, the chip in a real Mac that looks after things like fans, sensors and power.
+                            macOS won't start without one.</dd>
+                        <dt><a href="https://github.com/acidanthera/RestrictEvents" target="_blank" rel="noopener">RestrictEvents</a></dt>
+                        <dd>Tidies up a few things that only make sense on a real Mac Pro, like the warnings about memory and
+                            expansion cards it would otherwise show.</dd>
+                        <dt><a href="https://dortania.github.io/OpenCore-Install-Guide/ktext.html#extras" target="_blank" rel="noopener">AppleMCEReporterDisabler</a></dt>
+                        <dd>Turns off a Mac Pro error reporter that doesn't understand AMD processors and would crash the
+                            computer.</dd>
+                        <dt><a href="https://github.com/trulyspinach/SMCAMDProcessor" target="_blank" rel="noopener">AMDRyzenCPUPowerManagement</a></dt>
+                        <dd>Power management for the Ryzen, so it can slow down when there's nothing to do instead of running
+                            flat out.</dd>
+                        <dt><a href="https://github.com/trulyspinach/SMCAMDProcessor" target="_blank" rel="noopener">SMCAMDProcessor</a></dt>
+                        <dd>Lets macOS read the processor's temperature and speed.</dd>
+                        <dt><a href="https://github.com/Carnations-Botanica/IntelMKLFixup" target="_blank" rel="noopener">IntelMKLFixup</a></dt>
+                        <dd>Some apps use a maths library from Intel that refuses to run properly on AMD processors. This gets
+                            it working.</dd>
+                        <dt><a href="https://git.chefkiss.dev/AppleHax/NootRX" target="_blank" rel="noopener">NootRX</a></dt>
+                        <dd>Gets the RX 6700 XT working with full acceleration, since macOS has no driver for it.</dd>
+                        <dt><a href="https://git.chefkiss.dev/AppleHax/SMCRadeonSensors" target="_blank" rel="noopener">SMCRadeonSensors</a></dt>
+                        <dd>Lets macOS read the graphics card's temperature.</dd>
+                        <dt><a href="https://github.com/retropineaple/ForbiddenItlwm" target="_blank" rel="noopener">ForbiddenItlwm</a></dt>
+                        <dd>A driver for the Intel WiFi card that makes it look like Apple's own to macOS, which is what gets
+                            AirDrop and Handoff working.</dd>
+                        <dt><a href="https://github.com/OpenIntelWireless/IntelBluetoothFirmware" target="_blank" rel="noopener">IntelBluetoothFirmware</a></dt>
+                        <dd>Loads the firmware the Intel Bluetooth chip needs before it does anything.</dd>
+                        <dt><a href="https://github.com/acidanthera/BrcmPatchRAM" target="_blank" rel="noopener">BlueToolFixup</a></dt>
+                        <dd>Patches macOS's Bluetooth so it accepts a chip that didn't come from Apple.</dd>
+                        <dt><a href="https://github.com/retropineaple/ForbiddenItlwm/tree/main/BTLEAdvFixup" target="_blank" rel="noopener">BTLEAdvFixup</a></dt>
+                        <dd>Turns on the Bluetooth Low Energy features AirDrop and Handoff use to find devices nearby.</dd>
+                        <dt><a href="https://github.com/Mieze/RTL8111_driver_for_OS_X" target="_blank" rel="noopener">RealtekRTL8111</a></dt>
+                        <dd>A driver for the motherboard's Ethernet port.</dd>
+                        <dt><a href="https://github.com/acidanthera/NVMeFix" target="_blank" rel="noopener">NVMeFix</a></dt>
+                        <dd>Better power management for SSDs that aren't Apple's own.</dd>
+                        <dt><a href="https://github.com/USBToolBox/kext" target="_blank" rel="noopener">USBToolBox</a></dt>
+                        <dd>macOS only allows 15 USB ports per controller, so this tells it which ones are actually there.</dd>
+                        <dt><a href="https://github.com/USBToolBox/tool" target="_blank" rel="noopener">UTBMap</a></dt>
+                        <dd>The map of my ports that USBToolBox reads.</dd>
+                    </dl>
+                    <p class="section-content">Next to the kexts there are a few small ACPI tables, which fill in things macOS expects from a Mac's
+                        firmware, like an embedded controller and power for the USB ports. OpenCore also has drivers that
+                        let it read Linux's file systems, which is how CachyOS shows up in the boot menu.</p>
+                </div>
+            </div>
+                    <hr class="onMobile">
+            <div class="section" data-status="hackintosh">
+                <div>
+                    <h2 class="section-title">Boot arguments</h2>
+                    <p class="section-content">OpenCore also hands macOS boot arguments, small switches that change how things behave when it
+                        starts. I only have two, and they're both for Bluetooth:</p>
+                    <p class="section-content bootArg"><code>-btleadv</code> switches on BTLEAdvFixup's patches. Without it, that kext
+                        doesn't do anything.</p>
+                    <p class="section-content bootArg"><code>-btlfxa2dpcheck</code> tells BlueToolFixup to work around a check in macOS
+                        that gets in the way of Bluetooth headphones connecting.</p>
                 </div>
             </div>
                     <hr class="onMobile">
